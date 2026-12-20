@@ -1,13 +1,16 @@
 {
-  "version": "1.0.7",
-  "date": "2026-11-22",
+  "version": "1.0.8",
+  "date": "2026-12-20",
   "notes": [
-    "Biblioteca de wallpapers igual à do Android (Menu › Biblioteca de wallpapers): Categorias em 9 grupos com 70 temas, Classificação (top da semana/mês/ano, mais favoritados, mais vistos, recentes, surpresa; Full HD, 2K ou 4K), Buscar e Meus wallpapers, com prévia e Aplicar em alta qualidade.",
-    "Efeitos por cima da imagem iguais aos do Android: Pontos de luz, Neve, Estrelas cintilantes, Bokeh, Vaga-lumes e Chuva.",
-    "O Sintonia aberto pelo Spectra usa o mesmo endereço do atalho do Sintonia, então o Continuar assistindo e as preferências são os mesmos."
+    "Cartões com os mesmos formatos do Android: Quadrado 1:1, Ícone redondo, Banner 16:9, Pôster, Panorâmico 21:9 e Compacto (pílula com ícone e nome), além de Só ícone. Vale para a tela toda, para cada seção e por cartão.",
+    "Tamanhos de PPP a XL, como no Android (antes iam só de P a GG).",
+    "Cor dos cartões: degradê da cor de destaque (padrão do Android), cor de cada app, só o tom dos painéis, vidro fosco ou uma cor sua, com intensidade ajustável.",
+    "Cores: 12 temas prontos do Android (Spectra, Neon, Oceano, Pôr do sol, Floresta, Aurora, Sakura, Ouro, Gelo, AMOLED, Vinho e Roxo real), grade de 64 cores, brilho e opacidade da cor de destaque e 13 tons de painel (novos: Roxo, Oceano, Pôr do sol, Rosa, Café e Ardósia).",
+    "Efeitos de foco iguais aos do Android: zoom com mola (automático pelo tamanho ou Leve, Médio, Forte, Sem zoom), brilho em volta do cartão na cor de destaque, borda de 3 px e reflexo suave; contorno sutil nos outros cartões.",
+    "Canais e filmes com o título por cima da imagem e degradê escuro, subtítulo ao focar e selo AO VIVO, como no Android (dá para voltar ao título embaixo em Cartões)."
   ],
   "files": {
-    "windows": "https://github.com/heitorcampos2/Spectra-launcher/raw/main/windows/downloads/Spectra-Windows-1.0.7.zip"
+    "windows": "https://github.com/heitorcampos2/Spectra-launcher/raw/main/windows/downloads/Spectra-Windows-1.0.8.zip"
   },
   "page": "https://github.com/heitorcampos2/Spectra-launcher/tree/main/windows"
 }

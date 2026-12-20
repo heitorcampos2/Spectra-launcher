@@ -3,7 +3,31 @@ Desenvolvido por Heitor Campos (GitHub: heitorcampos2)
 ==========================================================
 
 PASTAS
-  Windows\   -> Spectra-Windows-1.0.7.zip  (PC com Windows 10 ou 11)
+  Windows\   -> Spectra-Windows-1.0.8.zip  (PC com Windows 10 ou 11)
+
+----------------------------------------------------------
+NOVIDADES DA 1.0.8
+----------------------------------------------------------
+- Cartões com os mesmos formatos do Android: Quadrado 1:1, Ícone
+  redondo, Banner 16:9, Pôster, Panorâmico 21:9 e Compacto (pílula
+  com ícone e nome), além de Só ícone. Vale para a tela toda, para
+  cada seção e por cartão.
+- Tamanhos de PPP a XL, como no Android (antes iam só de P a GG).
+- Cor dos cartões: degradê da cor de destaque (padrão do Android),
+  cor de cada app, só o tom dos painéis, vidro fosco ou uma cor sua,
+  com intensidade ajustável.
+- Cores: 12 temas prontos do Android (Spectra, Neon, Oceano, Pôr do
+  sol, Floresta, Aurora, Sakura, Ouro, Gelo, AMOLED, Vinho e Roxo
+  real), grade de 64 cores, brilho e opacidade da cor de destaque e
+  13 tons de painel (novos: Roxo, Oceano, Pôr do sol, Rosa, Café e
+  Ardósia).
+- Efeitos de foco iguais aos do Android: zoom com mola (automático
+  pelo tamanho ou Leve, Médio, Forte, Sem zoom), brilho em volta do
+  cartão na cor de destaque, borda de 3 px e reflexo suave; contorno
+  sutil nos outros cartões.
+- Canais e filmes com o título por cima da imagem e degradê escuro,
+  subtítulo ao focar e selo AO VIVO, como no Android (dá para voltar
+  ao título embaixo em Cartões).
 
 ----------------------------------------------------------
 NOVIDADES DA 1.0.7
@@ -94,7 +118,7 @@ DA 1.0.0 (primeira versão para Windows)
 ----------------------------------------------------------
 INSTALAR
 ----------------------------------------------------------
-1. Extraia o Spectra-Windows-1.0.7.zip (botão direito > Extrair tudo).
+1. Extraia o Spectra-Windows-1.0.8.zip (botão direito > Extrair tudo).
 2. Dê dois cliques em "Instalar Spectra.bat".
    - Se aparecer "O Windows protegeu o computador": Mais informações
      > Executar assim mesmo.

@@ -20,14 +20,18 @@ def data_dir(custom=None):
 DEFAULT_SETTINGS = {
     "profile": {"name": "", "avatar": "🐉", "showAvatar": False, "title": "Spectra", "showTitle": False,
                 "titleBold": True, "titleSize": 30, "titleColor": "", "titleEmoji": ""},
-    "look": {"cardStyle": "card", "cardSize": "M", "radius": 14, "nameOnFocus": True},
+    # cardColor: accent (degradê da cor de destaque, como no Android) | app (cor de cada app) | tone (tom dos painéis)
+    #            | glass (vidro) | custom (cardTint); focusZoom: auto (como no Android) | 0 | 6 | 10 | 15
+    "look": {"cardStyle": "card", "cardSize": "M", "radius": 14, "nameOnFocus": True, "cardColor": "accent",
+             "cardTint": "#7c4dff", "cardTintPct": 30, "focusZoom": "auto", "glow": True, "outline": True,
+             "mediaTitle": "inside"},
     "layout": {"leftHeaders": True, "sectionNames": True, "sectionIcons": True, "rowGap": 26, "fixedFocus": False,
                "hideAbove": False, "dimOthers": 55, "marginLeft": 56, "cardGap": 16},
     "status": {"search": True, "net": True, "battery": True, "gear": True, "clock": True, "date": True,
                "avatar": False, "hideOnScroll": False},
     "wall": {"type": "image", "image": "paisagem", "color1": "#0b1220", "color2": "#1e293b", "motion": "parallax",
              "parallax": 18, "effect": "none", "dim": 30, "blur": False, "rotateMin": 0},
-    "colors": {"accent": "#3b82f6", "autoAccent": False, "tone": "grafite", "panel": ""},
+    "colors": {"accent": "#3b82f6", "autoAccent": False, "tone": "grafite", "panel": "", "accentLum": 0, "accentAlpha": 100},
     "font": {"family": "Figtree", "bold": False, "italic": False, "size": 100},
     "general": {"idleMin": 0, "idleClock": True, "startWithWindows": False, "fullscreen": False, "clock24": True},
     "perf": {"animations": True, "perRow": 30, "hq": True},

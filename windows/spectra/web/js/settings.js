@@ -3,7 +3,7 @@ import { api } from './api.js';
 import { openWallLibrary } from './wallib.js';
 import { btn, clear, closeTopModal, confirmBox, h, ic, menu, modal, promptBox, toast, toggle } from './ui.js';
 import {
-  CH, KIND_LABEL, S, appIcon, applyLook, applyWall, homeOrder, hue, launch, loadApps, openSintonia, reloadAll, render,
+  CARD_STYLES, CH, KIND_LABEL, S, SIZES, appIcon, applyLook, applyWall, homeOrder, hue, launch, loadApps, openSintonia, reloadAll, render,
   saveSections, saveSettings, search, sectionApps, watchScan,
 } from './main.js';
 
@@ -11,12 +11,29 @@ const el = h;
 const EMOJIS = ['⭐', '📺', '🎬', '🍿', '🎮', '🌐', '🎵', '📻', '📡', '💼', '📁', '🧰', '🛠️', '📚', '✏️', '🖼️', '📷', '💬', '📧', '🗓️',
   '🏠', '🧪', '💻', '🖥️', '⚙️', '🔒', '🛒', '💰', '📈', '🧠', '🤖', '🐉', '🦊', '🐱', '🐶', '🌙', '☀️', '🔥', '❤️', '▦'];
 const AVATARS = ['🐉', '🙂', '😎', '🦊', '🐱', '🐶', '🐼', '🦁', '🐯', '🐸', '👾', '🤖', '🎧', '🎮', '🌟', '👑', '🧑‍💻', '👩', '👨', '🧒'];
-const COLORS = ['#3b82f6', '#2563eb', '#0ea5e9', '#06b6d4', '#14b8a6', '#10b981', '#22c55e', '#84cc16',
-  '#eab308', '#f59e0b', '#f97316', '#ef4444', '#e11d48', '#ec4899', '#d946ef', '#a855f7',
-  '#8b5cf6', '#6366f1', '#64748b', '#94a3b8', '#f43f5e', '#fb7185', '#fda4af', '#fbbf24',
-  '#a3e635', '#4ade80', '#2dd4bf', '#38bdf8', '#818cf8', '#c084fc', '#f0abfc', '#ffffff'];
-const TONES = [['grafite', 'Grafite'], ['amoled', 'AMOLED'], ['indigo', 'Índigo'], ['vinho', 'Vinho'], ['azul-noite', 'Azul-noite'],
-  ['floresta', 'Floresta'], ['vidro', 'Vidro']];
+// Grade de 64 cores igual à do Android: vivas, neon, pastéis, profundas, terrosas e metálicas
+const COLORS = ['#ff3d00', '#ff5722', '#ff9100', '#ffb300', '#ffd600', '#eeff41', '#b2ff59', '#76ff03',
+  '#64dd17', '#00e676', '#1de9b6', '#00bfa5', '#00e5ff', '#18ffff', '#00b0ff', '#40c4ff',
+  '#2979ff', '#304ffe', '#3d5afe', '#651fff', '#7c4dff', '#aa00ff', '#d500f9', '#e040fb',
+  '#f50057', '#ff4081', '#e0135a', '#ff1744', '#9c5aa8', '#c9a6e8', '#bdbdbd', '#ffffff',
+  '#39ff14', '#00ffc6', '#00f0ff', '#4d4dff', '#bc13fe', '#ff00e6', '#ff2079', '#fff01f',
+  '#ffb3ba', '#ffdfba', '#ffffba', '#baffc9', '#bae1ff', '#d7baff', '#f4c2e8', '#c5f0ee',
+  '#b71c1c', '#e65100', '#f9a825', '#2e7d32', '#00695c', '#01579b', '#283593', '#6a1b9a',
+  '#8d6e63', '#a1887f', '#d7ccc8', '#c0a062', '#d4af37', '#b87333', '#90a4ae', '#607d8b'];
+// Tons dos painéis iguais aos do Android
+const TONES = [['grafite', 'Grafite'], ['amoled', 'Preto AMOLED'], ['indigo', 'Índigo'], ['roxo', 'Roxo'], ['vinho', 'Vinho'],
+  ['rosa', 'Rosa'], ['por-do-sol', 'Pôr do sol'], ['cafe', 'Café'], ['floresta', 'Floresta'], ['oceano', 'Oceano'],
+  ['azul-noite', 'Azul-noite'], ['ardosia', 'Ardósia'], ['vidro', 'Vidro claro']];
+// Temas prontos do Android: cor de destaque + fundo (2 cores) + tom dos painéis de uma vez
+const THEMES = [
+  ['Spectra', '🐉', '#e0135a', '#17154f', '#5b1b6e', 'indigo'], ['Neon', '⚡', '#00f0ff', '#05010f', '#2a0845', 'amoled'],
+  ['Oceano', '🌊', '#1de9b6', '#06303d', '#0a1e3d', 'oceano'], ['Pôr do sol', '🌅', '#ff9100', '#3a0a0a', '#6a1b4d', 'por-do-sol'],
+  ['Floresta', '🌿', '#76ff03', '#0d2b12', '#06352f', 'floresta'], ['Aurora', '🌌', '#b2ff59', '#0a1e3d', '#311b92', 'azul-noite'],
+  ['Sakura', '🌸', '#f4c2e8', '#3d0f3a', '#880e4f', 'rosa'], ['Ouro', '👑', '#d4af37', '#1a1206', '#4e342e', 'cafe'],
+  ['Gelo', '❄️', '#bae1ff', '#101828', '#263238', 'ardosia'], ['AMOLED', '🌑', '#ffffff', '#000000', '#000000', 'amoled'],
+  ['Vinho', '🍷', '#ff4081', '#3a0a0a', '#4a0e2e', 'vinho'], ['Roxo real', '💜', '#d500f9', '#1a1033', '#2a1665', 'roxo'],
+];
+const CARD_COLOR_OPTS = [['accent', 'Destaque'], ['app', 'Cor do app'], ['tone', 'Tom do painel'], ['glass', 'Vidro'], ['custom', 'Personalizada']];
 const AUTO = [['', 'Nenhum (só os que você escolher)'], ['tv', 'TV e streaming (automático)'], ['chrome', 'Apps do Chrome e sites'],
   ['games', 'Jogos (automático)'], ['all', 'Todos os apps']];
 
@@ -112,7 +129,7 @@ function closePanel() {
 // ================================================================== configurações
 const CATS = [
   ['profile', 'Perfil e título', '✦', 'Nome, avatar, título e emoji da tela inicial.'],
-  ['look', 'Cartões', '▭', 'Estilo, tamanho e cantos dos cartões.'],
+  ['look', 'Cartões', '▭', 'Formato, tamanho, cor e efeitos de foco dos cartões, iguais aos do Android.'],
   ['colors', 'Cores', '🎨', 'Cor de destaque, cor automática do wallpaper e tom dos painéis.'],
   ['font', 'Fonte', 'A', 'Família da fonte, negrito, itálico e tamanho do texto.'],
   ['layout', 'Layout e foco', '▤', 'Cabeçalhos à esquerda, nomes das seções, espaçamentos, margens, opacidade e foco.'],
@@ -243,11 +260,29 @@ const PAGES = {
       colorRow('Cor do título', 'profile.titleColor', true)));
   },
   look(m) {
+    const cc = get('look.cardColor') || 'accent';
     m.append(group('Cartões',
-      seg('Estilo dos cartões', 'look.cardStyle', [['card', 'Cartão'], ['icon', 'Só ícone'], ['banner', 'Banner'], ['round', 'Redondo']]),
-      seg('Tamanho dos cartões', 'look.cardSize', [['P', 'P'], ['M', 'M'], ['G', 'G'], ['GG', 'GG']]),
+      seg('Formato dos cartões', 'look.cardStyle', CARD_STYLES, 'Os mesmos formatos do Android; cada seção pode ter o seu'),
+      seg('Tamanho dos cartões', 'look.cardSize', SIZES, 'De PPP a XL, como no Android'),
       stepper('Cantos arredondados', 'look.radius', 0, 40, 2, ' px'),
-      toggleRow('Nome do app só ao focar', 'look.nameOnFocus', 'Mostra o nome embaixo do cartão só no selecionado')));
+      toggleRow('Nome do app só ao focar', 'look.nameOnFocus', 'Mostra o nome embaixo do cartão só no selecionado'),
+      seg('Título dos canais e filmes', 'look.mediaTitle', [['inside', 'Por cima da imagem'], ['below', 'Embaixo']],
+        'Por cima: igual ao Android, com degradê escuro e o subtítulo ao focar')),
+    group('Cor dos cartões',
+      seg('Cor', 'look.cardColor', CARD_COLOR_OPTS, {
+        accent: 'Degradê da cor de destaque até o tom dos painéis (padrão do Android)',
+        app: 'Cada app ganha um degradê com a cor dele',
+        tone: 'Só o tom dos painéis, sem cor',
+        glass: 'Vidro fosco, deixa o wallpaper aparecer',
+        custom: 'Degradê da cor que você escolher abaixo',
+      }[cc], { redraw: true }),
+      cc === 'custom' ? colorRow('Cor personalizada dos cartões', 'look.cardTint') : null,
+      cc !== 'tone' ? stepper('Intensidade da cor', 'look.cardTintPct', 0, 90, 5, '%') : null),
+    group('Efeitos ao focar',
+      seg('Zoom do cartão selecionado', 'look.focusZoom', [['auto', 'Automático'], ['0', 'Sem zoom'], ['6', 'Leve'], ['10', 'Médio'], ['15', 'Forte']],
+        'Automático: como no Android, cartões pequenos crescem mais'),
+      toggleRow('Brilho em volta do cartão', 'look.glow', 'Halo na cor de destaque, igual ao Android'),
+      toggleRow('Contorno sutil nos cartões', 'look.outline', 'Linha fina clara nos cartões não selecionados')));
   },
   colors(m) {
     const sw = el('div.colors');
@@ -257,8 +292,25 @@ const PAGES = {
         onclick: async () => { await set('colors.accent', c); drawSw(); } })));
     };
     drawSw();
-    m.append(group('Cor de destaque', sw, colorRow('Cor personalizada', 'colors.accent'),
-      toggleRow('Cor de destaque automática', 'colors.autoAccent', 'Usa a cor mais viva do wallpaper')),
+    const th = el('div.themes');
+    THEMES.forEach(([name, emoji, acc, b1, b2, tone]) => {
+      const on = get('colors.accent') === acc && get('colors.tone') === tone;
+      th.append(el('button.theme', { type: 'button', class: on ? 'on' : '', style: { '--a': acc, '--b1': b1, '--b2': b2 },
+        title: `${name}: destaque, fundo e painéis`,
+        onclick: async () => {
+          const bg = ['color', 'gradient'].includes(get('wall.type'));
+          await saveSettings({ colors: { accent: acc, tone, panel: '', autoAccent: false, accentLum: 0, accentAlpha: 100 },
+            wall: { color1: b1, color2: b2 } });
+          if (bg) applyWall();
+          render(); redraw();
+          toast(bg ? `Tema ${name} aplicado` : `Tema ${name} aplicado. O fundo do tema aparece com Wallpaper › Degradê`);
+        } }, el('i', emoji), el('span', name)));
+    });
+    m.append(group('Temas prontos', el('p.set-note', 'Cor de destaque, fundo em degradê e tom dos painéis de uma vez, iguais aos do Android.'), th),
+    group('Cor de destaque', sw, colorRow('Cor personalizada', 'colors.accent'),
+      toggleRow('Cor de destaque automática', 'colors.autoAccent', 'Usa a cor mais viva do wallpaper'),
+      stepper('Brilho da cor', 'colors.accentLum', -50, 50, 5, '', 'Negativo escurece, positivo clareia'),
+      stepper('Opacidade da cor', 'colors.accentAlpha', 40, 100, 5, '%')),
     group('Menus e painéis',
       seg('Tom dos painéis', 'colors.tone', TONES),
       colorRow('Cor dos menus e painéis', 'colors.panel', true)));
@@ -570,8 +622,8 @@ export function configureSection(sec, after) {
       tog('Visível na tela inicial', 'visible'),
       tog('Exibir o nome da seção', 'showName'),
       segIn('Disposição', 'layout', [['row', 'Linha deslizante'], ['grid', 'Grade']]),
-      segIn('Tamanho', 'size', [['', 'Padrão'], ['P', 'P'], ['M', 'M'], ['G', 'G'], ['GG', 'GG']]),
-      segIn('Estilo', 'style', [['', 'Padrão'], ['card', 'Cartão'], ['icon', 'Ícone'], ['banner', 'Banner'], ['round', 'Redondo']]),
+      segIn('Tamanho', 'size', [['', 'Padrão'], ...SIZES]),
+      segIn('Formato', 'style', [['', 'Padrão'], ...CARD_STYLES]),
       segIn('Ordenar', 'sort', [['manual', 'Manual'], ['az', 'A–Z'], ['recent', 'Mais usados']]),
       segIn('Conteúdo automático', 'auto', AUTO.map(([v, l]) => [v, l.split(' (')[0]]))));
   let m;

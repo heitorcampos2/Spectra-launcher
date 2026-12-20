@@ -21,7 +21,12 @@ export const CH = {
   'yt-videos': { name: 'YouTube · Novos vídeos', icon: '▶️', sub: 'Vídeos novos dos canais que você segue no Sintonia' },
   streaming: { name: 'Streaming', icon: '🍿', sub: 'Crunchyroll, Globoplay e Spotify: continuar de onde parou' },
 };
-export const SIZE_K = { P: 0.8, M: 1, G: 1.25, GG: 1.55 };
+// Tamanhos iguais aos do Android (PPP a XL)
+export const SIZE_K = { PPP: 0.58, PP: 0.7, P: 0.82, M: 1, G: 1.21, GG: 1.5, XL: 1.85 };
+export const SIZES = [['PPP', 'PPP'], ['PP', 'PP'], ['P', 'P'], ['M', 'M'], ['G', 'G'], ['GG', 'GG'], ['XL', 'XL']];
+// Formatos dos cartões iguais aos do Android (+ "Só ícone", do PC)
+export const CARD_STYLES = [['card', 'Quadrado 1:1'], ['round', 'Ícone redondo'], ['banner', 'Banner 16:9'], ['poster', 'Pôster'],
+  ['wide', 'Panorâmico 21:9'], ['compact', 'Compacto'], ['icon', 'Só ícone']];
 export const KIND_LABEL = {
   chrome: 'App do Chrome', edge: 'App do Edge', brave: 'App do Brave', store: 'App da Microsoft Store',
   win: 'Programa do Windows', sintonia: 'TV ao vivo, filmes e séries', custom: 'Atalho adicionado por você',
@@ -136,13 +141,40 @@ function buildRows() {
 }
 
 // ------------------------------------------------------------------ aparência
-const TONES = ['grafite', 'amoled', 'indigo', 'vinho', 'azul-noite', 'floresta', 'vidro'];
+const TONES = ['grafite', 'amoled', 'indigo', 'vinho', 'azul-noite', 'floresta', 'vidro', 'roxo', 'oceano', 'por-do-sol',
+  'rosa', 'cafe', 'ardosia'];
+const CARD_COLORS = ['accent', 'app', 'tone', 'glass', 'custom'];
+// zoom do cartão focado; "auto" segue o Android (cartões pequenos crescem mais, grandes crescem menos)
+function focusZoom(s) {
+  const z = String(s.look.focusZoom ?? 'auto');
+  if (z !== 'auto') return 1 + (Number(z) || 0) / 100;
+  const k = SIZE_K[s.look.cardSize] || 1;
+  return k <= 0.82 ? 1.12 : k >= 1.21 ? 1.06 : 1.1;
+}
+// clareia (lum > 0) ou escurece (lum < 0) uma cor, como o "Brilho" da cor de destaque do Android
+function lumHex(hex, lum) {
+  const n = parseInt(String(hex || '#3b82f6').replace('#', '').slice(0, 6), 16);
+  const t = lum > 0 ? 255 : 0; const p = Math.min(1, Math.abs(lum) / 100);
+  const c = (v) => Math.round(v + (t - v) * p).toString(16).padStart(2, '0');
+  return `#${c((n >> 16) & 255)}${c((n >> 8) & 255)}${c(n & 255)}`;
+}
 export function applyLook() {
   const s = S.settings;
   const root = document.documentElement;
-  const accent = (s.colors.autoAccent && autoAccent) || s.colors.accent || '#3b82f6';
+  const base = (s.colors.autoAccent && autoAccent) || s.colors.accent || '#3b82f6';
+  const lumed = lumHex(base, Number(s.colors.accentLum) || 0);
+  const alpha = Math.max(0.2, Math.min(1, (Number(s.colors.accentAlpha) || 100) / 100));
+  const accent = alpha < 1 ? hexA(lumed, alpha) : lumed;
   root.style.setProperty('--accent', accent);
-  root.style.setProperty('--accent-2', shift(accent, 30));
+  root.style.setProperty('--accent-2', shift(lumed, 30));
+  const cc = CARD_COLORS.includes(s.look.cardColor) ? s.look.cardColor : 'accent';
+  root.dataset.cc = cc;
+  root.style.setProperty('--tint', cc === 'custom' ? (s.look.cardTint || '#7c4dff') : lumed);
+  root.style.setProperty('--tp', `${cc === 'tone' ? 0 : Math.max(0, Math.min(90, Number(s.look.cardTintPct ?? 30)))}%`);
+  root.style.setProperty('--fz', String(focusZoom(s)));
+  document.body.classList.toggle('noglow', s.look.glow === false);
+  document.body.classList.toggle('nooutline', s.look.outline === false);
+  document.body.classList.toggle('media-below', s.look.mediaTitle === 'below');
   root.dataset.tone = TONES.includes(s.colors.tone) ? s.colors.tone : 'grafite';
   if (s.colors.panel) root.style.setProperty('--pane', hexA(s.colors.panel, s.colors.tone === 'vidro' ? 0.55 : 0.92));
   else root.style.removeProperty('--pane');
@@ -438,19 +470,25 @@ function cardEl(r, it, i, j) {
   if (it.type === 'app') {
     const sz = r.sec?.sizes?.[it.key] || r.size;
     const k = (SIZE_K[sz] || 1) / (SIZE_K[S.settings.look.cardSize] || 1);
-    card = el('button.card', { type: 'button', style: { '--k': k } },
+    card = el('button.card', { type: 'button', style: { '--k': k, '--hue': hue(it.app.name) } },
       el('div.tile', appIcon(it.app), el('span.bname', it.app.name)), el('span.name', it.app.name));
   } else if (it.type === 'media') {
     const m = it.m;
     const cls = m.poster ? 'poster' : m.logo ? 'logo' : '';
+    // capas que já trazem o nome escrito (Crunchyroll, Globoplay, Spotify): sem título por cima
+    const ownText = r.ch === 'streaming' || /\/img\/streaming\//.test(m.img || '');
+    const live = m.live || r.ch === 'yt-live' || r.ch === 'sintonia-live' || /^ao vivo$/i.test(m.desc || '');
+    // como no Android: título por cima da imagem, com degradê escuro embaixo; o subtítulo aparece no foco
     const tile = el('div.tile', { style: m.img ? { backgroundImage: `url("${String(m.img).replace(/"/g, '%22')}")` } : null },
       m.img ? null : (m.icon ? el('img', { src: m.icon, alt: '' }) : el('span.ph', m.title)),
+      ownText ? null : el('div.ov', el('b', m.title), m.desc && !live ? el('small', m.desc) : null),
+      live ? el('span.live', 'AO VIVO') : null,
       m.progress ? el('div.prog', el('i', { style: { width: `${Math.round(m.progress * 100)}%` } })) : null);
     if (m.icon && m.launch) {
       tile.style.backgroundImage = '';
-      card = el('button.card', { type: 'button' }, el('div.tile', el('img', { src: `${m.icon}?v=${S.iconRev}`, alt: '', onerror: (e) => e.target.replaceWith(el('span.letter', { style: { '--hue': hue(m.title) } }, m.title.charAt(0))) })), el('span.name', m.title));
+      card = el('button.card', { type: 'button', style: { '--hue': hue(m.title) } }, el('div.tile', el('img', { src: `${m.icon}?v=${S.iconRev}`, alt: '', onerror: (e) => e.target.replaceWith(el('span.letter', { style: { '--hue': hue(m.title) } }, m.title.charAt(0))) })), el('span.name', m.title));
     } else {
-      card = el('button.card.media', { type: 'button', class: cls }, tile, el('span.name', m.title), m.poster ? null : el('small', m.desc || ''));
+      card = el('button.card.media', { type: 'button', class: `${cls}${ownText ? ' noov' : ''}` }, tile, el('span.name', m.title), m.poster ? null : el('small', m.desc || ''));
     }
   } else {
     card = el('button.card.action', { type: 'button' }, el('div.tile', ic(it.icon || 'plus')), el('span.name', it.label));
@@ -692,7 +730,8 @@ async function options() {
 
 async function cardSize(sec, a) {
   const cur = sec.sizes?.[a.key] || '';
-  const ch = await menu([['', 'Padrão da seção'], ['P', 'Pequeno'], ['M', 'Médio'], ['G', 'Grande'], ['GG', 'Gigante']]
+  const ch = await menu([['', 'Padrão da seção'], ['PPP', 'Minúsculo (PPP)'], ['PP', 'Bem pequeno (PP)'], ['P', 'Pequeno (P)'],
+    ['M', 'Médio (M)'], ['G', 'Grande (G)'], ['GG', 'Gigante (GG)'], ['XL', 'Extra grande (XL)']]
     .map(([v, l]) => ({ label: l, value: v, checked: v === cur })), { title: `Tamanho de ${a.name}` });
   if (!ch) return;
   sec.sizes = { ...(sec.sizes || {}) };
