@@ -1,15 +1,13 @@
 {
-  "version": "1.0.10",
+  "version": "1.0.11",
   "date": "2026-12-20",
   "notes": [
-    "Apps encaixados ocupam a área toda do Spectra: a barra de título do Chrome some debaixo de uma barrinha do Spectra com Voltar, Início, Opções, o nome do app e os outros apps abertos (antes sobrava uma faixa vazia e os botões não apareciam).",
-    "Fechar o Spectra não fecha mais os apps encaixados: eles ficam abertos, minimizados na barra de tarefas, e o Spectra para de mexer nas janelas.",
-    "Botão Fechar o Spectra (ícone de desligar, no canto superior direito): solta os apps, fecha a janela e para o serviço.",
-    "Atalhos de site do Chrome (ex.: YouTube no Menu Iniciar) abrem como app (janela própria, sem abas) e encaixados no Spectra.",
-    "Minimizar o Spectra esconde o app encaixado junto; restaurar traz de volta. Mover ou redimensionar o Spectra leva o app junto na hora."
+    "Botão de fechar (X) no canto direito da barrinha do app aberto dentro do Spectra.",
+    "O Spectra só encaixa a janela que ele mesmo abriu: apps abertos pela barra de tarefas ou pelo Menu Iniciar ficam na janela deles, e programas como o Claude desktop nunca são encaixados.",
+    "Correção: janelas de outros programas que versões antigas marcavam como Spectra (ex.: o Claude desktop) voltam para o próprio grupo na barra de tarefas."
   ],
   "files": {
-    "windows": "https://github.com/heitorcampos2/Spectra-launcher/raw/main/windows/downloads/Spectra-Windows-1.0.10.zip"
+    "windows": "https://github.com/heitorcampos2/Spectra-launcher/raw/main/windows/downloads/Spectra-Windows-1.0.11.zip"
   },
   "page": "https://github.com/heitorcampos2/Spectra-launcher/tree/main/windows"
 }

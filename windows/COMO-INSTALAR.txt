@@ -3,7 +3,19 @@ Desenvolvido por Heitor Campos (GitHub: heitorcampos2)
 ==========================================================
 
 PASTAS
-  Windows\   -> Spectra-Windows-1.0.10.zip  (PC com Windows 10 ou 11)
+  Windows\   -> Spectra-Windows-1.0.11.zip  (PC com Windows 10 ou 11)
+
+----------------------------------------------------------
+NOVIDADES DA 1.0.11
+----------------------------------------------------------
+- Botão de fechar (X) no canto direito da barrinha do app aberto
+  dentro do Spectra.
+- O Spectra só encaixa a janela que ele mesmo abriu: apps abertos
+  pela barra de tarefas ou pelo Menu Iniciar ficam na janela deles,
+  e programas como o Claude desktop nunca são encaixados.
+- Correção: janelas de outros programas que versões antigas marcavam
+  como Spectra (ex.: o Claude desktop) voltam para o próprio grupo
+  na barra de tarefas.
 
 ----------------------------------------------------------
 NOVIDADES DA 1.0.10
@@ -153,7 +165,7 @@ DA 1.0.0 (primeira versão para Windows)
 ----------------------------------------------------------
 INSTALAR
 ----------------------------------------------------------
-1. Extraia o Spectra-Windows-1.0.10.zip (botão direito > Extrair tudo).
+1. Extraia o Spectra-Windows-1.0.11.zip (botão direito > Extrair tudo).
 2. Dê dois cliques em "Instalar Spectra.bat".
    - Se aparecer "O Windows protegeu o computador": Mais informações
      > Executar assim mesmo.

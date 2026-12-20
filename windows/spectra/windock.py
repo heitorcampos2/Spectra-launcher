@@ -70,6 +70,28 @@ def _top_windows():
     return out
 
 
+BROWSERS = ("chrome.exe", "msedge.exe", "brave.exe")
+
+
+def _proc_name(h):
+    """Nome do programa dono da janela (ex.: chrome.exe). O Claude desktop, o Spotify, o Teams etc. usam o mesmo
+    tipo de janela do Chrome, então é isto que separa uma janela do navegador das janelas desses programas."""
+    pid = wintypes.DWORD()
+    u32.GetWindowThreadProcessId(h, ctypes.byref(pid))
+    k32 = ctypes.windll.kernel32
+    hp = k32.OpenProcess(0x1000, False, pid.value)      # PROCESS_QUERY_LIMITED_INFORMATION
+    if not hp:
+        return ""
+    try:
+        buf = ctypes.create_unicode_buffer(520)
+        n = wintypes.DWORD(520)
+        if k32.QueryFullProcessImageNameW(hp, 0, buf, ctypes.byref(n)):
+            return os.path.basename(buf.value).lower()
+        return ""
+    finally:
+        k32.CloseHandle(hp)
+
+
 def _rect(h):
     r = wintypes.RECT()
     u32.GetWindowRect(h, ctypes.byref(r))
@@ -112,7 +134,7 @@ class Bar:
     """Barrinha própria (tkinter, sem borda) por cima da barra de título do app encaixado.
     Toda a parte gráfica roda numa linha própria; as outras partes mandam pedidos pela fila."""
 
-    GLYPH = {"back": "\uE72B", "home": "\uE80F", "more": "\uE712"}
+    GLYPH = {"back": "\uE72B", "home": "\uE80F", "more": "\uE712", "close": "\uE8BB"}
 
     def __init__(self, dock):
         self.dock = dock
@@ -212,6 +234,12 @@ class Bar:
             button("more", menu)
             tk.Frame(win, bg="#3a3f4a", width=1).pack(side="left", fill="y", pady=8, padx=(4, 10))
             tk.Label(win, text=title, font=("Segoe UI Semibold", fs), bg=c["bg"], fg=c["fg"]).pack(side="left")
+            # ✕ no canto direito: fecha o app encaixado (vermelho ao passar o mouse, como o X do Windows)
+            x = tk.Label(win, text=self.GLYPH["close"], font=(icon_font, fs), bg=c["bg"], fg=c["fg"], width=4, cursor="hand2")
+            x.bind("<Enter>", lambda e: x.configure(bg="#c42b1c"))
+            x.bind("<Leave>", lambda e: x.configure(bg=c["bg"]))
+            x.bind("<Button-1>", lambda e: act("close"))
+            x.pack(side="right", fill="y")
             if others:
                 box = tk.Frame(win, bg=c["bg"])
                 box.pack(side="right", fill="y", padx=(0, 8))
@@ -278,7 +306,8 @@ class Dock:
         return None
 
     def windows_of(self, aumid):
-        """Janelas livres (sem dono) de um app; sem aumid: todas as janelas de app do Chrome/Edge (não as do navegador)."""
+        """Janelas livres (sem dono) de um app; sem aumid: janelas em modo app do Chrome/Edge/Brave (nunca as de outros
+        programas como o Claude desktop, nem as janelas normais do navegador)."""
         out = []
         for h in _top_windows():
             if not u32.IsWindowVisible(h) or u32.GetWindow(h, 4):
@@ -286,7 +315,8 @@ class Dock:
             if aumid:
                 if self._app_id(h) == aumid:
                     out.append(h)
-            elif not _title(h).endswith(("Google Chrome", "Microsoft Edge", "Brave", "Chromium")) and _title(h) != "Spectra":
+            elif (_proc_name(h) in BROWSERS and _title(h) != "Spectra"
+                  and not _title(h).endswith(("Google Chrome", "Microsoft Edge", "Brave", "Chromium"))):
                 out.append(h)
         return out
 
@@ -325,7 +355,7 @@ class Dock:
             self.bar.show((x0, y0, x1 - x0, th), h, it["name"], others)
 
     # ------------------------------------------------------------ ações
-    def open(self, key, name, aumid, launch, timeout=15):
+    def open(self, key, name, aumid, launch, timeout=10):
         """Abre (ou mostra) o app encaixado. `launch` abre o app do jeito normal. Devolve True se encaixou.
         aumid vazio (atalho de site aberto com --app=): encaixa a janela nova que aparecer."""
         if not IS_WIN:
@@ -349,8 +379,10 @@ class Dock:
             now = [x for x in self.windows_of(aumid) if x not in taken]
             new = [x for x in now if x not in before]
             if aumid:
-                if new or (now and time.time() - t0 > 1.5):
-                    h = (new or now)[0]
+                # só a janela que o Spectra abriu agora: uma janela do mesmo app que você abriu pela barra de tarefas
+                # continua sendo sua (se o app só trouxer a janela já aberta para a frente, ela não é encaixada)
+                if new:
+                    h = new[0]
                     break
             else:
                 # atalho de site: a janela nova cujo título tem o nome do app (ex.: "YouTube"); se nenhuma bater em 4 s,

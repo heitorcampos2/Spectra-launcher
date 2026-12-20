@@ -87,6 +87,48 @@ def brand_window(hwnd, app_id, relaunch_cmd, icon, name):
     return True
 
 
+def unbrand_window(hwnd):
+    """Tira o ID do Spectra de uma janela que não é dele (marcada por engano por versões antigas): ela volta para o
+    grupo do próprio programa na barra de tarefas (ex.: o Claude desktop)."""
+    store = ctypes.c_void_p()
+    ctypes.windll.shell32.SHGetPropertyStoreForWindow(wintypes.HWND(hwnd), ctypes.byref(IID_IPropertyStore), ctypes.byref(store))
+    if not store.value:
+        return False
+    keep = []
+    for key in (PKEY_RELAUNCH_CMD, PKEY_RELAUNCH_ICON, PKEY_RELAUNCH_NAME, PKEY_ID):
+        pv = PROPVARIANT()      # vt = VT_EMPTY: apaga a propriedade
+        keep.append(pv)
+        _vcall(store.value, 6, ctypes.HRESULT, key, pv)
+    _vcall(store.value, 7, ctypes.HRESULT)
+    _vcall(store.value, 2, ctypes.c_ulong)
+    return True
+
+
+def _wrongly_branded(app_id, title_word):
+    """Janelas com o ID do Spectra mas que não são a janela do Spectra."""
+    user32 = ctypes.windll.user32
+    out = []
+    proto = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+
+    def cb(hwnd, _):
+        cls = ctypes.create_unicode_buffer(64)
+        user32.GetClassNameW(hwnd, cls, 64)
+        if cls.value != "Chrome_WidgetWin_1":
+            return True
+        n = user32.GetWindowTextLengthW(hwnd)
+        buf = ctypes.create_unicode_buffer(n + 1)
+        user32.GetWindowTextW(hwnd, buf, n + 1)
+        t = buf.value.strip()
+        # (a própria janela do Spectra, enquanto carrega, mostra o endereço: essa não é desmarcada)
+        if t and t.lower() != title_word.lower() and not t.startswith(("127.0.0.1", "localhost")) \
+                and window_app_id(hwnd) == app_id:
+            out.append(hwnd)
+        return True
+
+    user32.EnumWindows(proto(cb), 0)
+    return out
+
+
 def window_app_id(hwnd):
     store = ctypes.c_void_p()
     ctypes.windll.shell32.SHGetPropertyStoreForWindow(wintypes.HWND(hwnd), ctypes.byref(IID_IPropertyStore), ctypes.byref(store))
@@ -201,6 +243,8 @@ def start(app_id, title_word, lnk_name, relaunch_args, icon):
                 for hwnd in _app_windows(title_word):
                     if window_app_id(hwnd) != app_id:
                         brand_window(hwnd, app_id, relaunch, icon, title_word)
+                for hwnd in _wrongly_branded(app_id, title_word):
+                    unbrand_window(hwnd)        # cada programa no seu próprio grupo da barra de tarefas
             except Exception:  # noqa: BLE001
                 pass
             # nos primeiros minutos confere sempre (janela abrindo); depois, a cada 5 s
