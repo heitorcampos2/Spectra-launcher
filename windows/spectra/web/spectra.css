@@ -52,6 +52,7 @@ body.mouse-hide { cursor: none; }
 .st-btn .ic { width: 20px; height: 20px; }
 .st-btn[hidden] { display: none; }
 .st-btn.f { outline: 3px solid var(--accent); outline-offset: 1px; }
+.st-btn.quit:hover, .st-btn.quit.f { background: rgba(229, 57, 53, .85); }
 .st-clock { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.1; padding: 0 6px 0 10px; color: #fff; text-shadow: 0 1px 8px rgba(0, 0, 0, .6); }
 .st-clock b { font: 700 24px var(--font-display); }
 .st-clock small { font-size: 12px; opacity: .85; }

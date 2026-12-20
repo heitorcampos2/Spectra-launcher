@@ -161,6 +161,21 @@ def _browser_of(target, args):
     return "chrome"
 
 
+SITE_URL_RE = re.compile(r"(https?://[^\s\"']+)", re.I)
+
+
+def _site_of(target, args):
+    """Atalho de site do Chrome/Edge/Brave (ex.: YouTube criado por "Criar atalho" sem "Abrir como janela"):
+    devolve (navegador, url) ou ("", "")."""
+    t = os.path.basename(target or "").lower()
+    if "--app-id=" in (args or "").lower():
+        return "", ""
+    browser = {"chrome.exe": "chrome", "chrome_proxy.exe": "chrome", "msedge.exe": "edge", "msedge_proxy.exe": "edge",
+               "brave.exe": "brave", "brave_proxy.exe": "brave"}.get(t, "")
+    m = SITE_URL_RE.search(args or "")
+    return (browser, m.group(1)) if browser and m else ("", "")
+
+
 def _pwa_icon(browser, profile, app_id):
     """PNG do web app instalado (pasta 'Manifest Resources' do perfil do navegador)."""
     base = {"chrome": r"Google\Chrome\User Data", "edge": r"Microsoft\Edge\User Data",
@@ -351,6 +366,8 @@ class AppIndex:
             if target.lower().endswith((".url", ".chm", ".txt", ".pdf", ".htm", ".html")):
                 continue
             browser = _browser_of(target, args)
+            site_browser, site_url = ("", "") if browser else _site_of(target, args)
+            browser = browser or site_browser      # atalho de site: abre no modo app (janela própria, sem abas)
             kind = browser or "win"
             if name.lower() == "sintonia" and ("sintonia" in args.lower() or "\\sintonia" in (l.get("path") or "").lower()):
                 kind = "sintonia"
@@ -363,6 +380,8 @@ class AppIndex:
                 profile = (pm.group(1) or pm.group(2)) if pm else "Default"
             a = {"key": _key("lnk", l.get("path")), "name": name, "kind": kind, "lnk": l.get("path"), "target": target,
                  "args": args, "appId": app_id, "profile": profile, "aumid": "", "folder": l.get("folder") or ""}
+            if site_url:
+                a["siteUrl"] = site_url
             # o mesmo web app pode ter atalho no Menu Iniciar e na Área de Trabalho: fica um só
             dedup = (kind, app_id) if app_id else ("n", name.lower())
             if dedup in by_name:
@@ -467,6 +486,13 @@ class AppIndex:
     def launch(self, app):
         if self.demo:
             return f"(demonstração) abriria {app['name']}"
+        if app.get("siteUrl") and app.get("target") and os.path.exists(app["target"]):
+            # atalho de site: modo app do navegador (janela própria, sem abas), no mesmo perfil do atalho
+            args = [app["target"]]
+            if app.get("profile"):
+                args.append(f"--profile-directory={app['profile']}")
+            subprocess.Popen(args + [f"--app={app['siteUrl']}"], close_fds=True)
+            return "ok"
         if app.get("lnk") and os.path.exists(app["lnk"]):
             os.startfile(app["lnk"])  # noqa: S606  (atalho do Menu Iniciar)
         elif app.get("aumid"):

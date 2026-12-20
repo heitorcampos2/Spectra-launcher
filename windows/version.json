@@ -1,15 +1,15 @@
 {
-  "version": "1.0.9",
+  "version": "1.0.10",
   "date": "2026-12-20",
   "notes": [
-    "Apps do Chrome (e do Edge) abrem dentro do Spectra: o app aparece encaixado na tela do Spectra, sem a barra de título do Chrome, e continua com o seu login.",
-    "Barra do Spectra no alto com Voltar, Início (volta para a tela inicial com o app aberto em segundo plano) e Opções (Avançar, Recarregar, Abrir em janela separada, Sempre abrir este app separado e Fechar o app), mais atalhos para trocar entre os apps abertos.",
-    "Os apps abertos ganham um pontinho na cor de destaque no cartão; Esc volta para a tela inicial.",
-    "Pode desligar em Configurações > Geral > Apps do Chrome.",
-    "Correção: o Spectra marcava por engano como \"Spectra\" outras janelas cujo título tinha essa palavra (ex.: o Claude desktop)."
+    "Apps encaixados ocupam a área toda do Spectra: a barra de título do Chrome some debaixo de uma barrinha do Spectra com Voltar, Início, Opções, o nome do app e os outros apps abertos (antes sobrava uma faixa vazia e os botões não apareciam).",
+    "Fechar o Spectra não fecha mais os apps encaixados: eles ficam abertos, minimizados na barra de tarefas, e o Spectra para de mexer nas janelas.",
+    "Botão Fechar o Spectra (ícone de desligar, no canto superior direito): solta os apps, fecha a janela e para o serviço.",
+    "Atalhos de site do Chrome (ex.: YouTube no Menu Iniciar) abrem como app (janela própria, sem abas) e encaixados no Spectra.",
+    "Minimizar o Spectra esconde o app encaixado junto; restaurar traz de volta. Mover ou redimensionar o Spectra leva o app junto na hora."
   ],
   "files": {
-    "windows": "https://github.com/heitorcampos2/Spectra-launcher/raw/main/windows/downloads/Spectra-Windows-1.0.9.zip"
+    "windows": "https://github.com/heitorcampos2/Spectra-launcher/raw/main/windows/downloads/Spectra-Windows-1.0.10.zip"
   },
   "page": "https://github.com/heitorcampos2/Spectra-launcher/tree/main/windows"
 }

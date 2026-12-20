@@ -521,6 +521,7 @@ function topbar() {
   if (st.net) items.push(el('button.st-btn.net', { type: 'button', title: 'Rede', onclick: () => api.post('/api/system-settings', { page: 'wifi' }) }, ic('wifi')));
   if (st.battery) items.push(el('button.st-btn.batt', { type: 'button', title: 'Bateria', hidden: true, onclick: () => api.post('/api/system-settings', { page: 'battery' }) }));
   if (st.gear) items.push(el('button.st-btn', { type: 'button', title: 'Configurações do Spectra', onclick: () => openSettings() }, ic('gear')));
+  items.push(el('button.st-btn.quit', { type: 'button', title: 'Fechar o Spectra (para o serviço)', onclick: () => quitSpectra() }, ic('power')));
   if (st.avatar || s.profile.showAvatar) items.push(el('button.st-btn', { type: 'button', title: s.profile.name || 'Perfil', onclick: () => openSettings('profile') }, el('span.avatar', s.profile.avatar || '🙂'), s.profile.name ? el('span', s.profile.name) : null));
   items.forEach((b) => { b.dataset.top = ''; status.append(b); });
   if (st.clock) status.append(el('div.st-clock', el('b.clk'), st.date ? el('small.dt') : null));
@@ -683,7 +684,7 @@ export async function launch(a) {
 // ------------------------------------------------------------------ apps do Chrome "dentro" do Spectra (janela encaixada)
 // O servidor encaixa a janela real do app (mantém o login) na área do Spectra, sem a barra de título do Chrome,
 // logo abaixo desta barra: Voltar, Início e Opções no canto superior esquerdo + os outros apps abertos.
-const DOCK_BAR = 56;
+const DOCK_BAR = 0;
 export const D = { active: null, items: [], timer: null };
 function dockGeom() { return { bar: DOCK_BAR, dpr: window.devicePixelRatio || 1, iw: window.innerWidth, ih: window.innerHeight }; }
 function dockable(a) {
@@ -691,7 +692,7 @@ function dockable(a) {
   return ['chrome', 'edge', 'brave'].includes(a.kind) && g.dockApps !== false && !(g.dockExclude || []).includes(a.key) && !S.demo;
 }
 async function dockOpen(a) {
-  drawDockBar(a.key, true);
+  toast(`Abrindo ${a.name}…`, { ms: 1500 });
   try {
     const r = await api.post('/api/dock/open', { key: a.key, ...dockGeom() });
     if (r.docked) dockSync(r.state);
@@ -705,7 +706,7 @@ async function dockOpen(a) {
 function dockSync(st) {
   D.active = st?.active || null;
   D.items = st?.items || [];
-  if (D.active) drawDockBar(D.active); else hideDockBar();
+  // a barra (Voltar, Início, Opções) agora é a barrinha do próprio Spectra por cima do app; a página só marca os abertos
   const open = new Set(D.items.map((x) => x.key));
   document.querySelectorAll('.card[data-key]').forEach((c) => c.classList.toggle('open', open.has(c.dataset.key)));
   if (D.items.length && !D.timer) D.timer = setInterval(() => api.get('/api/dock/state').then(dockSync).catch(() => {}), 1500);
@@ -761,9 +762,27 @@ async function dockMenu(key) {
   if (ch.value === 'forward' || ch.value === 'reload') { await dockAct('show', key); return dockAct(ch.value, key); }
   return dockAct(ch.value, key);
 }
-let dockResizeT = null;
-window.addEventListener('resize', () => {
+// a janela do Spectra está fechando (X ou Alt+F4): solta os apps encaixados antes que ela suma,
+// senão o Windows os levaria junto; depois disso o Spectra não mexe em janela nenhuma
+function dockReleaseAll() {
   if (!D.items.length) return;
+  try { navigator.sendBeacon('/api/dock/release', new Blob(['{}'], { type: 'application/json' })); } catch { /* ignora */ }
+}
+window.addEventListener('pagehide', dockReleaseAll);
+window.addEventListener('beforeunload', dockReleaseAll);
+// botão "Fechar o Spectra": solta os apps, fecha a janela e para o serviço
+export async function quitSpectra() {
+  const n = D.items.length;
+  const ok = await confirmBox(n ? `Os ${n === 1 ? 'app aberto continua aberto' : `${n} apps abertos continuam abertos`} como janela normal.`
+    : 'Fecha a janela e para o serviço do Spectra (canais e controle pelo celular param até abrir de novo).',
+  { title: 'Fechar o Spectra?', ok: 'Fechar', danger: true });
+  if (!ok) return;
+  try { await api.post('/api/quit', { window: true }); } catch { /* o serviço já está parando */ }
+  setTimeout(() => window.close(), 400);
+}
+let dockResizeT = null;
+setTimeout(() => api.post('/api/dock/geom', dockGeom()).catch(() => {}), 800);   // o servidor já sabe o tamanho da página
+window.addEventListener('resize', () => {
   clearTimeout(dockResizeT);
   dockResizeT = setTimeout(() => api.post('/api/dock/geom', dockGeom()).catch(() => {}), 150);
 });

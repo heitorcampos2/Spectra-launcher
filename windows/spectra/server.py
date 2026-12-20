@@ -87,11 +87,17 @@ class App:
         self.walls.mkdir(exist_ok=True)
         (self.dir / "icones-proprios").mkdir(exist_ok=True)
         self.index = winapps.AppIndex(self.dir, demo=os.environ.get("SPECTRA_DEMO") == "1")
-        self.dock = windock.Dock()
+        self.dock = windock.Dock(on_exclude=self._dock_exclude)
         self.index.scan_async(force=True)
         if not self.index.demo or os.environ.get("SPECTRA_WATCH") == "1":
             self.index.start_watch()
         self._net = (0, None, "")
+
+    def _dock_exclude(self, key):
+        """Opções › "Sempre abrir este app separado" (na barrinha do app encaixado)."""
+        cur = list(self.settings().get("general", {}).get("dockExclude") or [])
+        if key not in cur:
+            self.save_settings({"general": {"dockExclude": cur + [key]}})
 
     def _fix_channels(self):
         """Garante que todo canal conhecido esteja na lista (versões novas podem trazer canais novos)."""
@@ -743,6 +749,8 @@ def r_sys_settings(app, h, m, q, body):
 def r_quit(app, h, m, q, body):
     try:
         app.dock.release_all()      # apps encaixados voltam a ser janelas normais (nenhum é fechado)
+        if (body or {}).get("window"):
+            app.dock.close_spectra_window()     # botão "Fechar o Spectra": fecha a janela e para o serviço
     except Exception:  # noqa: BLE001
         pass
     threading.Timer(0.3, lambda: os._exit(0)).start()
@@ -752,8 +760,15 @@ def r_quit(app, h, m, q, body):
 # ------------------------------------------------------------------ apps encaixados (dentro do Spectra)
 def _dockable(app, a):
     g = app.settings().get("general", {})
-    return (a and a.get("kind") in ("chrome", "edge", "brave") and a.get("aumid") and g.get("dockApps", True)
-            and a["key"] not in (g.get("dockExclude") or []) and not app.index.demo)
+    return (a and a.get("kind") in ("chrome", "edge", "brave") and (a.get("appId") or a.get("siteUrl"))
+            and g.get("dockApps", True) and a["key"] not in (g.get("dockExclude") or []) and not app.index.demo)
+
+
+@route("POST", r"/api/dock/release")
+def r_dock_release(app, h, m, q, body):
+    """A janela do Spectra está fechando (aviso da página): solta todos os apps antes que ela suma."""
+    app.dock.release_all()
+    return {"ok": True}
 
 
 @route("POST", r"/api/dock/open")
@@ -764,10 +779,16 @@ def r_dock_open(app, h, m, q, body):
     if not _dockable(app, a):
         return {"ok": True, "docked": False, "message": app.launch(key)}
     msg = {}
+    col = app.settings().get("colors", {})
+    tone_bg = {"amoled": "#000000", "indigo": "#1c1846", "roxo": "#2a1050", "vinho": "#30101a", "rosa": "#3d0f2e",
+               "por-do-sol": "#3d1a0a", "cafe": "#2b1e16", "floresta": "#0c2018", "oceano": "#06303d",
+               "azul-noite": "#0a162c", "ardosia": "#1e293b", "vidro": "#1c2029"}
+    app.dock.set_colors(accent=col.get("accent"), bg=col.get("panel") or tone_bg.get(col.get("tone"), "#16181d"))
 
     def do_launch():
         msg["m"] = app.launch(key)
-    docked = app.dock.open(key, a["name"], a["aumid"], do_launch)
+    # web app instalado: acha a janela pelo ID; atalho de site (ex.: YouTube): pela janela nova que abrir
+    docked = app.dock.open(key, a["name"], a["aumid"] if a.get("appId") else None, do_launch)
     if not docked and "m" not in msg:
         msg["m"] = app.launch(key)
     return {"ok": True, "docked": docked, "message": msg.get("m", "ok"), "state": app.dock.state()}
@@ -782,7 +803,7 @@ def r_dock_geom(app, h, m, q, body):
 @route("POST", r"/api/dock/action")
 def r_dock_action(app, h, m, q, body):
     act = body.get("action") or ""
-    if act not in ("back", "forward", "reload", "home", "show", "peek", "close", "undock"):
+    if act not in ("back", "forward", "reload", "home", "show", "close", "undock", "exclude"):
         raise ApiError("Ação desconhecida")
     app.dock.action(act, body.get("key") or None)
     return app.dock.state()

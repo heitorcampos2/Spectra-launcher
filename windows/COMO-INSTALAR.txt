@@ -3,7 +3,25 @@ Desenvolvido por Heitor Campos (GitHub: heitorcampos2)
 ==========================================================
 
 PASTAS
-  Windows\   -> Spectra-Windows-1.0.9.zip  (PC com Windows 10 ou 11)
+  Windows\   -> Spectra-Windows-1.0.10.zip  (PC com Windows 10 ou 11)
+
+----------------------------------------------------------
+NOVIDADES DA 1.0.10
+----------------------------------------------------------
+- Apps encaixados ocupam a área toda do Spectra: a barra de título
+  do Chrome some debaixo de uma barrinha do Spectra com Voltar,
+  Início, Opções, o nome do app e os outros apps abertos (antes
+  sobrava uma faixa vazia e os botões não apareciam).
+- Fechar o Spectra não fecha mais os apps encaixados: eles ficam
+  abertos, minimizados na barra de tarefas, e o Spectra para de
+  mexer nas janelas.
+- Botão Fechar o Spectra (ícone de desligar, no canto superior
+  direito): solta os apps, fecha a janela e para o serviço.
+- Atalhos de site do Chrome (ex.: YouTube no Menu Iniciar) abrem
+  como app (janela própria, sem abas) e encaixados no Spectra.
+- Minimizar o Spectra esconde o app encaixado junto; restaurar traz
+  de volta. Mover ou redimensionar o Spectra leva o app junto na
+  hora.
 
 ----------------------------------------------------------
 NOVIDADES DA 1.0.9
@@ -135,7 +153,7 @@ DA 1.0.0 (primeira versão para Windows)
 ----------------------------------------------------------
 INSTALAR
 ----------------------------------------------------------
-1. Extraia o Spectra-Windows-1.0.9.zip (botão direito > Extrair tudo).
+1. Extraia o Spectra-Windows-1.0.10.zip (botão direito > Extrair tudo).
 2. Dê dois cliques em "Instalar Spectra.bat".
    - Se aparecer "O Windows protegeu o computador": Mais informações
      > Executar assim mesmo.
