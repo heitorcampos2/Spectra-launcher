@@ -43,6 +43,8 @@ const P = {
   chevL: '<path d="m15 5-7 7 7 7"/>',
   chevD: '<path d="m5 9 7 7 7-7"/>',
   arrowL: '<path d="M19 12H5M11 5l-7 7 7 7"/>',
+  arrowR: '<path d="M5 12h14M13 5l7 7-7 7"/>',
+  home: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20h5v-5.5h3V20h5V9.5"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
   edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
   link: '<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',

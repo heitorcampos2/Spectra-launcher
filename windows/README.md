@@ -3,19 +3,26 @@
 Desenvolvedor: **Heitor Campos** ([@heitorcampos2](https://github.com/heitorcampos2))
 
 <p align="center">
-  <a href="https://github.com/heitorcampos2/Spectra-launcher/raw/main/windows/downloads/Spectra-Windows-1.0.8.zip">
-    <img alt="Baixar para Windows" src="https://img.shields.io/badge/⬇%20Baixar-Windows%20v1.0.8-0078D6?style=for-the-badge&logo=windows&logoColor=white" height="56">
+  <a href="https://github.com/heitorcampos2/Spectra-launcher/raw/main/windows/downloads/Spectra-Windows-1.0.9.zip">
+    <img alt="Baixar para Windows" src="https://img.shields.io/badge/⬇%20Baixar-Windows%20v1.0.9-0078D6?style=for-the-badge&logo=windows&logoColor=white" height="56">
   </a>
 </p>
 
 A tela inicial do **Spectra Launcher** (Android TV), agora no PC, com o visual do Sintonia: seus apps do Windows, os apps instalados pelo Chrome/Edge e os canais do **Sintonia** em fileiras.
 
 ## Instalar
-1. Baixe o `Spectra-Windows-1.0.8.zip` e extraia (botão direito › Extrair tudo).
+1. Baixe o `Spectra-Windows-1.0.9.zip` e extraia (botão direito › Extrair tudo).
 2. Dê dois cliques em **Instalar Spectra.bat** (se faltar o Python, o instalador instala sozinho).
 3. O Spectra abre em janela própria. Ícone na Área de Trabalho e no Menu Iniciar.
 
 Depois, atualize pelo próprio Spectra: **Configurações › Atualizações › Atualizar agora**.
+
+## Novidades da 1.0.9
+- Apps do Chrome (e do Edge) abrem dentro do Spectra: o app aparece encaixado na tela do Spectra, sem a barra de título do Chrome, e continua com o seu login.
+- Barra do Spectra no alto com Voltar, Início (volta para a tela inicial com o app aberto em segundo plano) e Opções (Avançar, Recarregar, Abrir em janela separada, Sempre abrir este app separado e Fechar o app), mais atalhos para trocar entre os apps abertos.
+- Os apps abertos ganham um pontinho na cor de destaque no cartão; Esc volta para a tela inicial.
+- Pode desligar em Configurações > Geral > Apps do Chrome.
+- Correção: o Spectra marcava por engano como "Spectra" outras janelas cujo título tinha essa palavra (ex.: o Claude desktop).
 
 ## Novidades da 1.0.8
 - Cartões com os mesmos formatos do Android: Quadrado 1:1, Ícone redondo, Banner 16:9, Pôster, Panorâmico 21:9 e Compacto (pílula com ícone e nome), além de Só ícone. Vale para a tela toda, para cada seção e por cartão.

@@ -3,7 +3,24 @@ Desenvolvido por Heitor Campos (GitHub: heitorcampos2)
 ==========================================================
 
 PASTAS
-  Windows\   -> Spectra-Windows-1.0.8.zip  (PC com Windows 10 ou 11)
+  Windows\   -> Spectra-Windows-1.0.9.zip  (PC com Windows 10 ou 11)
+
+----------------------------------------------------------
+NOVIDADES DA 1.0.9
+----------------------------------------------------------
+- Apps do Chrome (e do Edge) abrem dentro do Spectra: o app aparece
+  encaixado na tela do Spectra, sem a barra de título do Chrome, e
+  continua com o seu login.
+- Barra do Spectra no alto com Voltar, Início (volta para a tela
+  inicial com o app aberto em segundo plano) e Opções (Avançar,
+  Recarregar, Abrir em janela separada, Sempre abrir este app
+  separado e Fechar o app), mais atalhos para trocar entre os apps
+  abertos.
+- Os apps abertos ganham um pontinho na cor de destaque no cartão;
+  Esc volta para a tela inicial.
+- Pode desligar em Configurações > Geral > Apps do Chrome.
+- Correção: o Spectra marcava por engano como "Spectra" outras
+  janelas cujo título tinha essa palavra (ex.: o Claude desktop).
 
 ----------------------------------------------------------
 NOVIDADES DA 1.0.8
@@ -118,7 +135,7 @@ DA 1.0.0 (primeira versão para Windows)
 ----------------------------------------------------------
 INSTALAR
 ----------------------------------------------------------
-1. Extraia o Spectra-Windows-1.0.8.zip (botão direito > Extrair tudo).
+1. Extraia o Spectra-Windows-1.0.9.zip (botão direito > Extrair tudo).
 2. Dê dois cliques em "Instalar Spectra.bat".
    - Se aparecer "O Windows protegeu o computador": Mais informações
      > Executar assim mesmo.

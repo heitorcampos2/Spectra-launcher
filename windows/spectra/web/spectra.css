@@ -176,6 +176,31 @@ body.media-below .card.media .ov { display: none; }
 .card.action.f .tile { background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 75%, transparent), var(--pane)); }
 .card.action .tile .ic { width: 40%; height: 40%; }
 
+/* ---------- app do Chrome encaixado: barra do Spectra no alto (a janela do app fica logo abaixo) ---------- */
+.dockbar { position: fixed; top: 0; left: 0; right: 0; height: 56px; z-index: 140; display: flex; align-items: center; gap: 12px; padding: 0 14px 0 10px;
+  background: var(--pane); border-bottom: 1px solid var(--line); box-shadow: 0 6px 24px rgba(0, 0, 0, .35); color: #fff; animation: dockIn .25s var(--ease); }
+@keyframes dockIn { from { transform: translateY(-100%); } }
+.dockbar .db-btns { display: flex; gap: 6px; }
+.dockbar .grow { flex: 1; }
+.dockbar .db-btn { width: 40px; height: 40px; border-radius: 12px; border: 0; background: rgba(255, 255, 255, .06); color: #fff; display: grid; place-items: center; cursor: pointer; transition: background .15s, transform .15s; }
+.dockbar .db-btn:hover, .dockbar .db-btn:focus-visible { background: var(--accent); transform: scale(1.06); outline: 0; }
+.dockbar .db-btn .ic { width: 20px; height: 20px; }
+.dockbar .db-app { display: flex; align-items: center; gap: 10px; min-width: 0; padding-left: 6px; border-left: 1px solid var(--line); margin-left: 4px; }
+.dockbar .db-app b { font: 700 15px var(--font-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40vw; }
+.dockbar .db-app small { opacity: .7; }
+.dockbar .db-ic { width: 26px; height: 26px; border-radius: 7px; object-fit: contain; }
+.dockbar .db-ic.letter { display: grid; place-items: center; font: 800 13px var(--font-display); background: hsl(var(--hue, 210) 55% 42%); }
+.dockbar .db-others { display: flex; align-items: center; gap: 6px; overflow: hidden; }
+.dockbar .db-others small { opacity: .6; margin-right: 2px; }
+.dockbar .db-chip { display: flex; align-items: center; gap: 7px; height: 36px; padding: 0 12px 0 6px; border-radius: 18px; border: 1px solid var(--line-2); background: rgba(255, 255, 255, .05); color: #fff; cursor: pointer; max-width: 190px; }
+.dockbar .db-chip span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; font-weight: 600; }
+.dockbar .db-chip:hover { background: color-mix(in srgb, var(--accent) 35%, transparent); }
+.dockbar .db-chip .db-ic { width: 24px; height: 24px; }
+.dockbar .db-clock b { font: 700 18px var(--font-display); }
+body.docked .topbar { visibility: hidden; }
+/* app aberto em segundo plano (Início): pontinho na cor de destaque no canto do cartão */
+.card.open::before { content: ''; position: absolute; top: 8px; right: 8px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px rgba(0, 0, 0, .35), 0 0 10px var(--accent); z-index: 3; }
+
 /* ---------- painel MENU (lateral) ---------- */
 .panel-back { position: fixed; inset: 0; z-index: 150; background: rgba(0, 0, 0, .35); opacity: 0; transition: opacity .2s; }
 .panel-back.show { opacity: 1; }

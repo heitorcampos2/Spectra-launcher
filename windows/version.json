@@ -1,16 +1,15 @@
 {
-  "version": "1.0.8",
+  "version": "1.0.9",
   "date": "2026-12-20",
   "notes": [
-    "Cartões com os mesmos formatos do Android: Quadrado 1:1, Ícone redondo, Banner 16:9, Pôster, Panorâmico 21:9 e Compacto (pílula com ícone e nome), além de Só ícone. Vale para a tela toda, para cada seção e por cartão.",
-    "Tamanhos de PPP a XL, como no Android (antes iam só de P a GG).",
-    "Cor dos cartões: degradê da cor de destaque (padrão do Android), cor de cada app, só o tom dos painéis, vidro fosco ou uma cor sua, com intensidade ajustável.",
-    "Cores: 12 temas prontos do Android (Spectra, Neon, Oceano, Pôr do sol, Floresta, Aurora, Sakura, Ouro, Gelo, AMOLED, Vinho e Roxo real), grade de 64 cores, brilho e opacidade da cor de destaque e 13 tons de painel (novos: Roxo, Oceano, Pôr do sol, Rosa, Café e Ardósia).",
-    "Efeitos de foco iguais aos do Android: zoom com mola (automático pelo tamanho ou Leve, Médio, Forte, Sem zoom), brilho em volta do cartão na cor de destaque, borda de 3 px e reflexo suave; contorno sutil nos outros cartões.",
-    "Canais e filmes com o título por cima da imagem e degradê escuro, subtítulo ao focar e selo AO VIVO, como no Android (dá para voltar ao título embaixo em Cartões)."
+    "Apps do Chrome (e do Edge) abrem dentro do Spectra: o app aparece encaixado na tela do Spectra, sem a barra de título do Chrome, e continua com o seu login.",
+    "Barra do Spectra no alto com Voltar, Início (volta para a tela inicial com o app aberto em segundo plano) e Opções (Avançar, Recarregar, Abrir em janela separada, Sempre abrir este app separado e Fechar o app), mais atalhos para trocar entre os apps abertos.",
+    "Os apps abertos ganham um pontinho na cor de destaque no cartão; Esc volta para a tela inicial.",
+    "Pode desligar em Configurações > Geral > Apps do Chrome.",
+    "Correção: o Spectra marcava por engano como \"Spectra\" outras janelas cujo título tinha essa palavra (ex.: o Claude desktop)."
   ],
   "files": {
-    "windows": "https://github.com/heitorcampos2/Spectra-launcher/raw/main/windows/downloads/Spectra-Windows-1.0.8.zip"
+    "windows": "https://github.com/heitorcampos2/Spectra-launcher/raw/main/windows/downloads/Spectra-Windows-1.0.9.zip"
   },
   "page": "https://github.com/heitorcampos2/Spectra-launcher/tree/main/windows"
 }

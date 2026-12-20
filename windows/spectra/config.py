@@ -33,7 +33,9 @@ DEFAULT_SETTINGS = {
              "parallax": 18, "effect": "none", "dim": 30, "blur": False, "rotateMin": 0},
     "colors": {"accent": "#3b82f6", "autoAccent": False, "tone": "grafite", "panel": "", "accentLum": 0, "accentAlpha": 100},
     "font": {"family": "Figtree", "bold": False, "italic": False, "size": 100},
-    "general": {"idleMin": 0, "idleClock": True, "startWithWindows": False, "fullscreen": False, "clock24": True},
+    # dockApps: apps do Chrome/Edge abrem encaixados dentro do Spectra; dockExclude: apps que abrem sempre separados
+    "general": {"idleMin": 0, "idleClock": True, "startWithWindows": False, "fullscreen": False, "clock24": True,
+                "dockApps": True, "dockExclude": []},
     "perf": {"animations": True, "perRow": 30, "hq": True},
     "channels": [
         {"id": "next", "on": True},

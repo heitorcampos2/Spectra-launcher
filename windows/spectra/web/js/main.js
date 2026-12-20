@@ -470,8 +470,9 @@ function cardEl(r, it, i, j) {
   if (it.type === 'app') {
     const sz = r.sec?.sizes?.[it.key] || r.size;
     const k = (SIZE_K[sz] || 1) / (SIZE_K[S.settings.look.cardSize] || 1);
-    card = el('button.card', { type: 'button', style: { '--k': k, '--hue': hue(it.app.name) } },
-      el('div.tile', appIcon(it.app), el('span.bname', it.app.name)), el('span.name', it.app.name));
+    card = el('button.card', { type: 'button', style: { '--k': k, '--hue': hue(it.app.name) },
+      class: D.items.some((x) => x.key === it.key) ? 'open' : '', dataset: { key: it.key } },
+    el('div.tile', appIcon(it.app), el('span.bname', it.app.name)), el('span.name', it.app.name));
   } else if (it.type === 'media') {
     const m = it.m;
     const cls = m.poster ? 'poster' : m.logo ? 'logo' : '';
@@ -671,12 +672,101 @@ function activate() {
 export async function launch(a) {
   const card = cardAt(F.row, F.col);
   if (card) { card.animate([{ transform: 'scale(1.09)' }, { transform: 'scale(.96)' }, { transform: 'scale(1.09)' }], { duration: 260 }); }
+  if (dockable(a)) return dockOpen(a);
   try {
     const r = await api.post('/api/launch', { key: a.key });
     toast(r.message && r.message !== 'ok' ? r.message : `Abrindo ${a.name}…`, { ms: 1800 });
     setTimeout(refreshChannels, 1500);
   } catch (e) { toast(e.message, { type: 'error', ms: 5000 }); }
 }
+
+// ------------------------------------------------------------------ apps do Chrome "dentro" do Spectra (janela encaixada)
+// O servidor encaixa a janela real do app (mantém o login) na área do Spectra, sem a barra de título do Chrome,
+// logo abaixo desta barra: Voltar, Início e Opções no canto superior esquerdo + os outros apps abertos.
+const DOCK_BAR = 56;
+export const D = { active: null, items: [], timer: null };
+function dockGeom() { return { bar: DOCK_BAR, dpr: window.devicePixelRatio || 1, iw: window.innerWidth, ih: window.innerHeight }; }
+function dockable(a) {
+  const g = S.settings.general || {};
+  return ['chrome', 'edge', 'brave'].includes(a.kind) && g.dockApps !== false && !(g.dockExclude || []).includes(a.key) && !S.demo;
+}
+async function dockOpen(a) {
+  drawDockBar(a.key, true);
+  try {
+    const r = await api.post('/api/dock/open', { key: a.key, ...dockGeom() });
+    if (r.docked) dockSync(r.state);
+    else {
+      dockSync(r.state || { active: D.active, items: D.items });
+      toast(r.message && r.message !== 'ok' ? r.message : `Abrindo ${a.name}…`, { ms: 1800 });
+    }
+    setTimeout(refreshChannels, 1500);
+  } catch (e) { dockSync({ active: null, items: D.items }); toast(e.message, { type: 'error', ms: 5000 }); }
+}
+function dockSync(st) {
+  D.active = st?.active || null;
+  D.items = st?.items || [];
+  if (D.active) drawDockBar(D.active); else hideDockBar();
+  const open = new Set(D.items.map((x) => x.key));
+  document.querySelectorAll('.card[data-key]').forEach((c) => c.classList.toggle('open', open.has(c.dataset.key)));
+  if (D.items.length && !D.timer) D.timer = setInterval(() => api.get('/api/dock/state').then(dockSync).catch(() => {}), 1500);
+  if (!D.items.length && D.timer) { clearInterval(D.timer); D.timer = null; }
+}
+async function dockAct(action, key) {
+  try { dockSync(await api.post('/api/dock/action', { action, key })); } catch (e) { toast(e.message, { type: 'error' }); }
+}
+function drawDockBar(key, loading = false) {
+  const a = S.byKey.get(key);
+  const name = a?.name || D.items.find((x) => x.key === key)?.name || 'App';
+  let bar = document.querySelector('.dockbar');
+  if (!bar) { bar = h('header.dockbar'); document.body.append(bar); }
+  if (bar.dataset.sig === `${key}|${loading}|${D.items.map((x) => x.key).join()}`) return;
+  bar.dataset.sig = `${key}|${loading}|${D.items.map((x) => x.key).join()}`;
+  clear(bar);
+  const b = (icon, title, fn) => h('button.db-btn', { type: 'button', title, 'aria-label': title, onclick: fn }, ic(icon));
+  const others = D.items.filter((x) => x.key !== key);
+  bar.append(
+    h('div.db-btns', b('arrowL', 'Voltar', () => dockAct('back', key)), b('home', 'Início (Spectra)', () => dockAct('home')),
+      b('more', 'Opções', () => dockMenu(key))),
+    h('div.db-app', a ? appIcon(a, 'db-ic') : null, h('b', name), loading ? h('small', 'abrindo…') : null),
+    h('div.grow'),
+    others.length ? h('div.db-others', h('small', 'Abertos:'), ...others.map((x) => {
+      const o = S.byKey.get(x.key);
+      return h('button.db-chip', { type: 'button', title: `Mostrar ${x.name}`, onclick: () => dockAct('show', x.key) }, o ? appIcon(o, 'db-ic') : null, h('span', x.name));
+    })) : null,
+    h('div.db-clock', h('b.clk')));
+  document.body.classList.add('docked');
+  drawStatus();
+}
+function hideDockBar() {
+  document.querySelector('.dockbar')?.remove();
+  document.body.classList.remove('docked');
+}
+async function dockMenu(key) {
+  const name = S.byKey.get(key)?.name || D.items.find((x) => x.key === key)?.name || 'App';
+  await api.post('/api/dock/action', { action: 'peek', key }).catch(() => {});   // o menu aparece por cima
+  const ch = await menu([
+    { label: 'Avançar', icon: 'arrowR', value: 'forward' },
+    { label: 'Recarregar a página', icon: 'refresh', value: 'reload' },
+    null,
+    { label: 'Abrir em janela separada', sub: 'Solta o app do Spectra, como uma janela normal', icon: 'external', value: 'undock' },
+    { label: 'Sempre abrir este app separado', sub: 'Pode voltar em Configurações › Geral', icon: 'eyeOff', value: 'exclude' },
+    null,
+    { label: 'Fechar o app', icon: 'close', danger: true, value: 'close' },
+  ], { title: name });
+  if (!ch) return dockAct('show', key);
+  if (ch.value === 'exclude') {
+    await saveSettings({ general: { dockExclude: [...new Set([...(S.settings.general.dockExclude || []), key])] } });
+    return dockAct('undock', key);
+  }
+  if (ch.value === 'forward' || ch.value === 'reload') { await dockAct('show', key); return dockAct(ch.value, key); }
+  return dockAct(ch.value, key);
+}
+let dockResizeT = null;
+window.addEventListener('resize', () => {
+  if (!D.items.length) return;
+  clearTimeout(dockResizeT);
+  dockResizeT = setTimeout(() => api.post('/api/dock/geom', dockGeom()).catch(() => {}), 150);
+});
 
 export async function openSintonia(route) {
   try {
@@ -910,6 +1000,7 @@ function onKey(e) {
   if (e.key === 'Escape' || e.key === 'Backspace') {
     e.preventDefault();
     if (F.moving) { F.moving = null; render(); return; }
+    if (D.active) { dockAct('home'); return; }       // app encaixado aberto: Esc volta à tela inicial
     openPanel();
     return;
   }

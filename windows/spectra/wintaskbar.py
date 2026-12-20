@@ -128,8 +128,9 @@ def _app_windows(title_word):
         buf = ctypes.create_unicode_buffer(n + 1)
         user32.GetWindowTextW(hwnd, buf, n + 1)
         t = buf.value
-        # janela normal do navegador termina com " - Google Chrome"/" - Microsoft Edge"; a do app não
-        if title_word.lower() in t.lower() and not t.endswith(("Google Chrome", "Microsoft Edge", "Chromium")):
+        # só a janela cujo título é exatamente o do app ("Spectra"): antes bastava conter a palavra, e outras
+        # janelas da mesma classe (ex.: o Claude desktop com uma conversa sobre o Spectra) eram marcadas por engano
+        if t.strip().lower() == title_word.lower():
             out.append(hwnd)
         return True
 

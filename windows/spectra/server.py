@@ -19,7 +19,7 @@ import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import VERSION, sintonia, winapps
+from . import VERSION, sintonia, winapps, windock
 from . import update as updmod
 from .config import DEFAULT_SECTIONS, DEFAULT_SETTINGS, data_dir, merge_defaults, norm_section
 from .store import JsonStore
@@ -87,6 +87,7 @@ class App:
         self.walls.mkdir(exist_ok=True)
         (self.dir / "icones-proprios").mkdir(exist_ok=True)
         self.index = winapps.AppIndex(self.dir, demo=os.environ.get("SPECTRA_DEMO") == "1")
+        self.dock = windock.Dock()
         self.index.scan_async(force=True)
         if not self.index.demo or os.environ.get("SPECTRA_WATCH") == "1":
             self.index.start_watch()
@@ -740,8 +741,56 @@ def r_sys_settings(app, h, m, q, body):
 
 @route("POST", r"/api/quit")
 def r_quit(app, h, m, q, body):
+    try:
+        app.dock.release_all()      # apps encaixados voltam a ser janelas normais (nenhum é fechado)
+    except Exception:  # noqa: BLE001
+        pass
     threading.Timer(0.3, lambda: os._exit(0)).start()
     return {"ok": True}
+
+
+# ------------------------------------------------------------------ apps encaixados (dentro do Spectra)
+def _dockable(app, a):
+    g = app.settings().get("general", {})
+    return (a and a.get("kind") in ("chrome", "edge", "brave") and a.get("aumid") and g.get("dockApps", True)
+            and a["key"] not in (g.get("dockExclude") or []) and not app.index.demo)
+
+
+@route("POST", r"/api/dock/open")
+def r_dock_open(app, h, m, q, body):
+    key = body.get("key") or ""
+    app.dock.set_geom(body)
+    a = app.index.get(key)
+    if not _dockable(app, a):
+        return {"ok": True, "docked": False, "message": app.launch(key)}
+    msg = {}
+
+    def do_launch():
+        msg["m"] = app.launch(key)
+    docked = app.dock.open(key, a["name"], a["aumid"], do_launch)
+    if not docked and "m" not in msg:
+        msg["m"] = app.launch(key)
+    return {"ok": True, "docked": docked, "message": msg.get("m", "ok"), "state": app.dock.state()}
+
+
+@route("POST", r"/api/dock/geom")
+def r_dock_geom(app, h, m, q, body):
+    app.dock.set_geom(body)
+    return app.dock.state()
+
+
+@route("POST", r"/api/dock/action")
+def r_dock_action(app, h, m, q, body):
+    act = body.get("action") or ""
+    if act not in ("back", "forward", "reload", "home", "show", "peek", "close", "undock"):
+        raise ApiError("Ação desconhecida")
+    app.dock.action(act, body.get("key") or None)
+    return app.dock.state()
+
+
+@route("GET", r"/api/dock/state")
+def r_dock_state(app, h, m, q, body):
+    return app.dock.state()
 
 
 # =============================================================================== HTTP

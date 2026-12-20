@@ -472,7 +472,13 @@ const PAGES = {
     m.append(group('Modo ocioso',
       seg('Depois de', 'general.idleMin', [[0, 'Desligado'], [1, '1 min'], [5, '5 min'], [10, '10 min'], [30, '30 min']], 'Mostra só o wallpaper e um relógio grande'),
       toggleRow('Relógio grande no modo ocioso', 'general.idleClock')),
-    group('Relógio', toggleRow('Formato 24 horas', 'general.clock24')));
+    group('Relógio', toggleRow('Formato 24 horas', 'general.clock24')),
+    group('Apps do Chrome',
+      toggleRow('Abrir os apps do Chrome dentro do Spectra', 'general.dockApps',
+        'O app abre encaixado na tela do Spectra, com Voltar, Início e Opções no alto; o login do Chrome continua valendo'),
+      (get('general.dockExclude') || []).length ? actionRow('Apps que abrem sempre separados',
+        (get('general.dockExclude') || []).map((k) => S.byKey.get(k)?.name || k).join(', '),
+        async () => { await set('general.dockExclude', [], { redraw: true }); toast('Todos voltam a abrir dentro do Spectra'); }, 'refresh') : null));
   },
   perf(m) {
     m.append(group('Desempenho',
